@@ -16,6 +16,10 @@
 
 #define HEADER		"%D %2c %8s %5T.%9t %5p %2a %3d "
 
+#define IOPRIO_CLASS(ioprio)	(((ioprio) >> 13) & 0x7)
+#define IOPRIO_HINT(ioprio)	(((ioprio) >> 3) & 0x3ff)
+#define IOPRIO_LEVEL(ioprio)	((ioprio) & 0x7)
+
 static char *override_format[256];
 
 static inline int valid_spec(int spec)
@@ -114,6 +118,29 @@ static inline void fill_rwbs(char *rwbs, struct blk_io_trace2 *t)
 		rwbs[i++] = 'M';
 
 	rwbs[i] = '\0';
+}
+
+static const char *ioprio_class_str(unsigned int class)
+{
+	static const char * const names[] = { "none", "rt", "be", "idle" };
+
+	if (class < sizeof(names) / sizeof(names[0]))
+		return names[class];
+	return "invalid";
+}
+
+static const char *ioprio_str(struct blk_io_trace2 *t)
+{
+	static char iopbuff[128];
+
+	if (!(t->action & __BLK_TA_IOPRIO))
+		return "-";
+
+	snprintf(iopbuff, sizeof(iopbuff), "%s,%u,%u",
+		 ioprio_class_str(IOPRIO_CLASS(t->ioprio)),
+		 IOPRIO_HINT(t->ioprio), IOPRIO_LEVEL(t->ioprio));
+
+	return iopbuff;
 }
 
 static const char *
@@ -298,6 +325,9 @@ static void print_field(char *act, struct per_cpu_info *pci,
 	case 'z':
 		fprintf(ofp, strcat(format, "s"), print_time(t->time));
 		break;
+	case 'i':
+		fprintf(ofp, strcat(format, "s"), ioprio_str(t));
+		break;
 	default:
 		fprintf(ofp,strcat(format, "c"), field);
 		break;
@@ -372,6 +402,9 @@ static void process_default(char *act, struct per_cpu_info *pci,
 		MAJOR(t->device), MINOR(t->device), pci->cpu, t->sequence,
 		(int) SECONDS(t->time), (unsigned long) NANO_SECONDS(t->time),
 		t->pid, act, rwbs);
+
+	if (t->action & __BLK_TA_IOPRIO)
+		fprintf(ofp, "%s ", ioprio_str(t));
 
 	name = find_process_name(t->pid);
 

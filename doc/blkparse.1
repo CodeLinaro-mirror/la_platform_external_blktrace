@@ -343,6 +343,13 @@ Error value
 Cgroup identifier of the cgroup that generated the IO. Note that this requires
 appropriate kernel support (kernel version at least 4.14).
 
+.IP \fBi\fR 4
+I/O priority as \fIclass,hint,level\fR (for example \fIbe,3,4\fR), or
+\fI-\fR if the event carries no I/O priority. The hint is the SCSI/ATA
+command duration limit (CDL) descriptor index for hints 1 to 7. This
+requires a trace recorded with \fBblktrace \-\-ioprio\fR. Such events
+also show the I/O priority after the RWBS field in the default output.
+
 .IP \fBm\fR 4
 Minor number of event's device.
 
