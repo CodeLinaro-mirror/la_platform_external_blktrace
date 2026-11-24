@@ -137,7 +137,7 @@ static inline void bit2_to_bit(struct blk_io_trace2 *new,
 	old->time	= new->time;
 	old->sector	= new->sector;
 	old->bytes	= new->bytes;
-	old->action	= new->action;
+	old->action	= new->action & ~__BLK_TA_IOPRIO;
 	old->pid	= new->pid;
 	old->device	= new->device;
 	old->cpu	= new->cpu;
@@ -165,6 +165,7 @@ static inline void bit2_trace_to_cpu(struct blk_io_trace2 *t)
 	t->cpu		= be32_to_cpu(t->cpu);
 	t->error	= be16_to_cpu(t->error);
 	t->pdu_len	= be16_to_cpu(t->pdu_len);
+	t->ioprio	= be16_to_cpu(t->ioprio);
 }
 
 static inline void bit_trace_to_cpu(struct blk_io_trace *t)

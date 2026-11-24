@@ -65,6 +65,7 @@ enum {
 	__BLK_TA_ZONE_PLUG,		/* zone write plug was plugged */
 	__BLK_TA_ZONE_UNPLUG,		/* zone write plug was unplugged */
 	__BLK_TA_CGROUP = 1 << 8,
+	__BLK_TA_IOPRIO = 1 << 9,
 };
 
 /*
@@ -150,7 +151,8 @@ struct blk_io_trace2 {
 	__u32 cpu;              /* on what cpu did it happen */
 	__u16 error;            /* completion error */
 	__u16 pdu_len;          /* length of data after this trace */
-	__u8 pad[12];
+	__u16 ioprio;		/* IO priority */
+	__u8 pad[10];
 	/* cgroup id will be stored here if exists */
 };
 
