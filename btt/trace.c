@@ -23,6 +23,7 @@
 static void __add_trace(struct io *iop)
 {
 	time_t now = time(NULL);
+	unsigned short action;
 
 	last_t_seen = BIT_TIME(iop->t.time);
 
@@ -36,7 +37,10 @@ static void __add_trace(struct io *iop)
 		last_vtrace = now;
 	}
 
-	switch (iop->t.action & 0xffff) {
+	action = iop->t.action & 0xffff;
+	action = action & ~(__BLK_TA_CGROUP | __BLK_TA_IOPRIO);
+
+	switch (action) {
 	case __BLK_TA_QUEUE:		trace_queue(iop); break;
 	case __BLK_TA_REMAP:		trace_remap(iop); break;
 	case __BLK_TA_INSERT:		trace_insert(iop); break;

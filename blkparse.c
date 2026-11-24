@@ -1649,7 +1649,7 @@ static void dump_trace_pc(struct blk_io_trace2 *t, struct per_dev_info *pdi,
 			  struct per_cpu_info *pci)
 {
 	int w = (t->action & BLK_TC_ACT(BLK_TC_WRITE)) != 0;
-	int act = (t->action & 0xffff) & ~__BLK_TA_CGROUP;
+	int act = (t->action & 0xffff) & ~(__BLK_TA_CGROUP | __BLK_TA_IOPRIO);
 
 	switch (act) {
 		case __BLK_TA_QUEUE:
@@ -1698,7 +1698,7 @@ static void dump_trace_fs(struct blk_io_trace2 *t, struct per_dev_info *pdi,
 			  struct per_cpu_info *pci)
 {
 	int w = (t->action & BLK_TC_ACT(BLK_TC_WRITE)) != 0;
-	int act = (t->action & 0xffff) & ~__BLK_TA_CGROUP;
+	int act = (t->action & 0xffff) & ~(__BLK_TA_CGROUP | __BLK_TA_IOPRIO);
 
 	switch (act) {
 		case __BLK_TA_QUEUE:

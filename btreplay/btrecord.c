@@ -202,8 +202,9 @@ static inline void fatal(const char *errstring, const int exitval,
  */
 static inline int match(__u64 action)
 {
-	return ((action & 0xffff) == __BLK_TA_QUEUE) &&
-				       (action & BLK_TC_ACT(BLK_TC_QUEUE));
+	__u64 act = action & 0xffff & ~(__BLK_TA_CGROUP | __BLK_TA_IOPRIO);
+
+	return act == __BLK_TA_QUEUE && (action & BLK_TC_ACT(BLK_TC_QUEUE));
 }
 
 /**
