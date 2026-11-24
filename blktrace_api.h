@@ -26,14 +26,16 @@ enum {
 
 	BLK_TC_END_V1	= 1 << 15,	/* we've run out of bits! */
 
-	BLK_TC_ZONE_APPEND      = 1ull << 16,   /* zone append */
-        BLK_TC_ZONE_RESET       = 1ull << 17,   /* zone reset */
-        BLK_TC_ZONE_RESET_ALL   = 1ull << 18,   /* zone reset all */
-        BLK_TC_ZONE_FINISH      = 1ull << 19,   /* zone finish */
-        BLK_TC_ZONE_OPEN        = 1ull << 20,   /* zone open */
-        BLK_TC_ZONE_CLOSE       = 1ull << 21,   /* zone close */
+	BLK_TC_ZONE_APPEND	= 1ull << 16,   /* zone append */
+	BLK_TC_ZONE_RESET	= 1ull << 17,   /* zone reset */
+	BLK_TC_ZONE_RESET_ALL	= 1ull << 18,   /* zone reset all */
+	BLK_TC_ZONE_FINISH	= 1ull << 19,   /* zone finish */
+	BLK_TC_ZONE_OPEN	= 1ull << 20,   /* zone open */
+	BLK_TC_ZONE_CLOSE	= 1ull << 21,   /* zone close */
 
-        BLK_TC_END_V2           = 1ull << 21,
+	BLK_TC_WRITE_ZEROES	= 1ull << 22,	/* write zeroes */
+
+        BLK_TC_END_V2           = 1ull << 22,
 };
 
 #define BLK_TC_SHIFT		(16)
@@ -62,7 +64,6 @@ enum {
 	__BLK_TA_DRV_DATA,		/* binary driver data */
 	__BLK_TA_ZONE_PLUG,		/* zone write plug was plugged */
 	__BLK_TA_ZONE_UNPLUG,		/* zone write plug was unplugged */
-	__BLK_TA_ZONE_MGMT,		/* zone management command was issued */
 	__BLK_TA_CGROUP = 1 << 8,
 };
 
@@ -98,8 +99,7 @@ enum blktrace_notify {
 #define BLK_TA_DRV_DATA		(__BLK_TA_DRV_DATA | BLK_TC_ACT(BLK_TC_DRV_DATA))
 
 #define BLK_TA_ZONE_APPEND      (__BLK_TA_COMPLETE |\
-				 BLK_TC_ACT2(BLK_TC_ZONE_APPEND))
-#define BLK_TA_ZONE_MGMT        __BLK_TA_ZONE_MGMT
+				 BLK_TC_ACT(BLK_TC_ZONE_APPEND))
 #define BLK_TA_ZONE_PLUG        (__BLK_TA_ZONE_PLUG | BLK_TC_ACT(BLK_TC_QUEUE))
 #define BLK_TA_ZONE_UNPLUG      (__BLK_TA_ZONE_UNPLUG |\
 				 BLK_TC_ACT(BLK_TC_QUEUE))
