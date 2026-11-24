@@ -66,6 +66,7 @@ static inline void fill_rwbs(char *rwbs, struct blk_io_trace2 *t)
 	bool zf = !!(t->action & BLK_TC_ACT(BLK_TC_ZONE_FINISH));
 	bool zo = !!(t->action & BLK_TC_ACT(BLK_TC_ZONE_OPEN));
 	bool zc = !!(t->action & BLK_TC_ACT(BLK_TC_ZONE_CLOSE));
+	bool wz = !!(t->action & BLK_TC_ACT(BLK_TC_WRITE_ZEROES));
 	int i = 0;
 
 	if (f)
@@ -92,6 +93,9 @@ static inline void fill_rwbs(char *rwbs, struct blk_io_trace2 *t)
 	} else if (zc) {
 		rwbs[i++] = 'Z';
 		rwbs[i++] = 'C';
+	} else if (wz) {
+		rwbs[i++] = 'W';
+		rwbs[i++] = 'Z';
 	} else if (w) {
 		rwbs[i++] = 'W';
 	} else if (t->bytes) {
