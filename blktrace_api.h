@@ -188,9 +188,12 @@ struct blk_user_trace_setup2 {
 	__u64 start_lba;
 	__u64 end_lba;
 	__u32 pid;
-	__u32 flags;			/* currently unused */
+	__u32 flags;			/* input */
 	__u64 reserved[11];
 };
+
+#define BLKTRACE_FLAG_IOPRIO    (1U << 0)
+#define BLKTRACE_FLAGS_MASK     (BLKTRACE_FLAG_IOPRIO)
 
 #define BLKTRACESETUP _IOWR(0x12,115,struct blk_user_trace_setup)
 #define BLKTRACESTART _IO(0x12,116)

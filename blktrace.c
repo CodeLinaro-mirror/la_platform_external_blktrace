@@ -27,6 +27,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdbool.h>
 #include <string.h>
 #include <fcntl.h>
 #include <getopt.h>
@@ -284,6 +285,7 @@ static int kill_running_trace;
 static int stop_watch;
 static int piped_output;
 static int trace_ver;
+static bool ioprio_trace;
 
 static char *debugfs_path = "/sys/kernel/debug";
 static char *output_name;
@@ -332,6 +334,7 @@ static int (*handle_list)(struct tracer_devpath_head *, struct list_head *);
 
 enum {
 	OPT_TRACE_VERSION = 256,
+	OPT_IO_PRIO = 257,
 };
 
 #define S_OPTS	"d:a:A:r:o:kw:vVb:n:D:lh:p:sI:"
@@ -445,6 +448,12 @@ static struct option l_opts[] = {
 		.val = OPT_TRACE_VERSION
 	},
 	{
+		.name = "ioprio",
+		.has_arg = no_argument,
+		.flag = NULL,
+		.val = OPT_IO_PRIO,
+	},
+	{
 		.name = NULL,
 	}
 };
@@ -466,6 +475,7 @@ static char usage_str[] = "\n\n" \
         "[ -I <devs file>     | --input-devs=<devs file>]\n" \
         "[ -v <version>       | --version]\n" \
         "[ -V <version>       | --version]\n" \
+	"[ --ioprio ]\n" \
         "[ --trace-version=<1|2> ]\n" \
 
 	"\t-d Use specified device. May also be given last after options\n" \
@@ -484,6 +494,7 @@ static char usage_str[] = "\n\n" \
 	"\t-I Add devices found in <devs file>\n" \
 	"\t-v Print program version info\n" \
 	"\t-V Print program version info\n" \
+	"\t--ioprio Record I/O priorities (requires trace version 2)\n" \
 	"\t--trace-version Request trace protocol version 1 or 2 from the kernel\n\n";
 
 static void clear_events(struct pollfd *pfd)
@@ -1093,6 +1104,7 @@ static int setup_buts2(void)
 		buts2.buf_size = buf_size;
 		buts2.buf_nr = buf_nr;
 		buts2.act_mask = act_mask;
+		buts2.flags = ioprio_trace ? BLKTRACE_FLAG_IOPRIO : 0;
 
 		if (ioctl(dpp->fd, BLKTRACESETUP2, &buts2) >= 0) {
 			dpp->ncpus = max_cpus;
@@ -1103,6 +1115,10 @@ static int setup_buts2(void)
 			dpp->stats = calloc(dpp->ncpus, sizeof(*dpp->stats));
 			memset(dpp->stats, 0, dpp->ncpus * sizeof(*dpp->stats));
 		} else {
+			if (errno == EINVAL && ioprio_trace)
+				fprintf(stderr,
+					"BLKTRACESETUP2 %s: kernel does not support ioprio tracing\n",
+					dpp->path);
 			ret++;
 		}
 	}
@@ -2264,6 +2280,9 @@ static int handle_args(int argc, char *argv[])
 				exit(1);
 			}
 			break;
+		case OPT_IO_PRIO:
+			ioprio_trace = true;
+			break;
 		default:
 			show_usage(argv[0]);
 			exit(1);
@@ -2288,6 +2307,11 @@ static int handle_args(int argc, char *argv[])
 
 	if (st.f_type != (long)DEBUGFS_TYPE) {
 		fprintf(stderr, "Debugfs is not mounted at %s\n", debugfs_path);
+		return 1;
+	}
+
+	if (ioprio_trace && trace_ver == 1) {
+		show_usage(argv[0]);
 		return 1;
 	}
 
@@ -2735,6 +2759,11 @@ static int run_tracers(void)
 		printf("blktrace: connecting to %s\n", hostname);
 
 	if (trace_ver == 1 || setup_buts2()) {
+		if (trace_ver != 1 && ioprio_trace) {
+			done = 1;
+			return 1;
+		}
+
 		if (setup_buts()) {
 			done = 1;
 			return 1;
